@@ -162,9 +162,33 @@
 
   <script>
     const roster = new Map([
-      ["BOS-101", "Demo Student A"],
-      ["BOS-102", "Demo Student B"]
-    ]);
+  ["BOS-101", "Demo Student A"],
+  ["BOS-102", "Demo Student B"]
+]);
+
+const demoGroups = [
+  {
+    names: ["Əli", "Murad", "Yusif", "Hüseyn", "Məhəmməd",
+            "Ömər", "Kənan", "Tunar", "Ayxan", "İbrahim"],
+    surnames: ["Əliyev", "Məmmədov", "Hüseynov", "Həsənov", "Rzayev"]
+  },
+  {
+    names: ["Aylin", "Nuray", "Zeynəb", "Məryəm", "Fatimə",
+            "Ayan", "Nərmin", "Dəniz", "Mələk", "Zəhra"],
+    surnames: ["Əliyeva", "Məmmədova", "Hüseynova", "Həsənova", "Rzayeva"]
+  }
+];
+
+let nextDemoId = 103;
+
+for (const group of demoGroups) {
+  for (const name of group.names) {
+    for (const surname of group.surnames) {
+      roster.set(`BOS-${nextDemoId}`, `${name} ${surname}`);
+      nextDemoId += 1;
+    }
+  }
+}
     const storageKey = "bos-hallway-pass-demo-v1";
     const timeZone = "Asia/Baku";
     const reminderMinutes = 15;
