@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baku Oxford School | Hallway Pass</title>
+  <style>
+    :root {
+      --navy: #002147;
+      --gold: #cfaa62;
+      --teal: #086573;
+      --ink: #173149;
+      --muted: #546980;
+      --border: #d6e0e9;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2f6fa; color: var(--ink); }
+    [hidden] { display: none !important; }
+    .shell { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+
+    header { background: white; border-bottom: 1px solid var(--border); }
+    .brand { min-height: 72px; display: flex; align-items: center; gap: 12px; color: var(--navy); }
+    .brand img { width: 45px; height: 51px; object-fit: contain; }
+    .brand span { margin-left: auto; color: var(--muted); font-size: .875rem; }
+
+    .hero {
+      margin: 24px 0 18px;
+      padding: clamp(22px, 5vw, 44px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 22px;
+      color: white;
+      background: linear-gradient(115deg, var(--navy), #164c68 70%, var(--teal));
+      border-radius: 18px;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .hero p { margin: 0; color: #e4eef7; }
+    h1 { margin: 0 0 8px; font: bold clamp(2.4rem, 6vw, 4rem)/1.08 Georgia, serif; }
+    h2 { margin: 0 0 10px; color: var(--navy); font-size: 1.35rem; }
+    .metrics { display: flex; gap: 10px; }
+    .metric { border: 1px solid #ffffff50; border-radius: 10px; padding: 10px 14px; }
+    .metric strong { display: block; font-size: 1.5rem; }
+    .staff { margin: 0 0 18px; padding: 12px 16px; background: #e4edf6; border-radius: 10px; }
+    .layout { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(0, 1.55fr); gap: 18px; align-items: start; }
+    .panel { padding: clamp(16px, 3vw, 25px); background: white; border: 1px solid var(--border); border-radius: 14px; }
+    .muted, footer { color: var(--muted); }
+    label { display: block; margin-bottom: 4px; font-weight: 700; }
+
+    input, select, button {
+      font: inherit;
+      border: 1px solid #a6b8ca;
+      border-radius: 8px;
+      padding: .6rem .75rem;
+    }
+
+    input, select { width: 100%; margin-bottom: 12px; color: var(--ink); background: white; }
+    button { cursor: pointer; font-weight: 700; color: var(--navy); background: #ecf2f8; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #0a8193; outline-offset: 2px; }
+    .primary, button[aria-pressed="true"] { color: white; background: var(--teal); border-color: var(--teal); }
+    .primary { width: 100%; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pass { display: flex; justify-content: space-between; align-items: start; gap: 12px; border-top: 1px solid var(--border); padding: 14px 0; }
+    .pass h3, .pass p { margin: 0; overflow-wrap: anywhere; }
+    .pass h3 { font-size: 1.1rem; }
+    .pass button { flex-shrink: 0; }
+    .overdue { color: #833b0d; font-weight: 700; }
+    .empty { padding: 20px 12px; border: 1px dashed #a6b8ca; text-align: center; border-radius: 8px; color: var(--muted); }
+    .status { color: var(--teal); margin: 8px 0; }
+    .status:empty { display: none; }
+    footer { padding: 18px 0 30px; font-size: .9rem; }
+
+    @media (max-width: 730px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 400px) { .pass { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell brand">
+      <img src="https://ieltscoregetter-a11y.github.io/learning-hub/Baku-oxford-school-Logo.png" alt="">
+      <strong>Baku Oxford School</strong>
+      <span>Demo</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Hallway Pass</h1>
+        <p>Issue a pass, see who’s out and record when they return.</p>
+      </div>
+      <div class="metrics">
+        <div class="metric"><strong id="out-count">0</strong>Out now</div>
+        <div class="metric"><strong id="return-count">0</strong>Returned today</div>
+      </div>
+    </section>
+
+    <p class="staff"><strong>Demo Teacher</strong> · Sample staff account</p>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>Issue a pass</h2>
+        <p class="muted">Try student ID <strong>BOS-101</strong> or <strong>BOS-102</strong>.</p>
+
+        <form id="pass-form">
+          <label for="student-id">Student ID</label>
+          <input id="student-id" required maxlength="30" autocomplete="off" placeholder="e.g. BOS-101">
+          <p id="student-match" class="status" role="status"></p>
+
+          <label for="subject">Subject</label>
+          <input id="subject" required maxlength="60" placeholder="e.g. Science">
+
+          <label for="room">Room</label>
+          <input id="room" required maxlength="60" placeholder="e.g. Room 204">
+
+          <label for="destination">Destination</label>
+          <select id="destination" required>
+            <option value="">Select destination</option>
+            <option>Restroom</option>
+            <option>Library</option>
+            <option>Nurse</option>
+            <option>IT</option>
+            <option>Principal</option>
+            <option>Main Office</option>
+            <option>Other</option>
+          </select>
+
+          <button class="primary" type="submit">Send student out</button>
+          <p id="form-status" class="status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Pass activity</h2>
+        <div class="tabs">
+          <button id="active-tab" type="button" aria-pressed="true">Active passes</button>
+          <button id="history-tab" type="button" aria-pressed="false">Return history</button>
+        </div>
+        <p id="return-status" class="status" role="status"></p>
+        <div id="pass-list"></div>
+      </section>
+    </div>
+
+    <footer>Fictional records stay in this browser. The demo does not send emails.</footer>
+  </main>
+
+  <template id="pass-template">
+    <article class="pass">
+      <div>
+        <h3></h3>
+        <p class="route"></p>
+        <p class="muted timing"></p>
+        <p class="overdue" hidden>Return not recorded after 15 minutes. Check whether the student has returned.</p>
+      </div>
+      <button type="button">Mark returned</button>
+    </article>
+  </template>
+
+  <script>
+    const roster = new Map([
+      ["BOS-101", "Demo Student A"],
+      ["BOS-102", "Demo Student B"]
+    ]);
+    const storageKey = "bos-hallway-pass-demo-v1";
+    const timeZone = "Asia/Baku";
+    const reminderMinutes = 15;
+    const byId = id => document.getElementById(id);
+    const studentInput = byId("student-id");
+    const form = byId("pass-form");
+    const list = byId("pass-list");
+    const schoolDay = new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" });
+    const schoolTime = new Intl.DateTimeFormat("en-GB", { timeZone, timeStyle: "short" });
+    const historyTime = new Intl.DateTimeFormat("en-GB", {
+      timeZone, dateStyle: "medium", timeStyle: "short"
+    });
+    let historyView = false;
+
+    function readPasses() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey));
+        return Array.isArray(stored) ? stored : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePasses(passes, status) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(passes));
+        return true;
+      } catch {
+        status.textContent = "The browser could not save the pass.";
+        return false;
+      }
+    }
+
+    function studentId() {
+      return studentInput.value.trim().toUpperCase();
+    }
+
+    function exitsToday(passes, id, now) {
+      return passes.filter(pass =>
+        pass.studentId === id && schoolDay.format(pass.issuedAt) === schoolDay.format(now)
+      ).length;
+    }
+
+    function showMatch(passes) {
+      const id = studentId();
+      const name = roster.get(id);
+      byId("student-match").textContent = name
+        ? name + " · Passes issued today: " + exitsToday(passes, id, Date.now())
+        : id ? "Student ID not found in the demo roster." : "";
+    }
+
+    function duration(milliseconds) {
+      const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+      return Math.floor(seconds / 60) + "m " + String(seconds % 60).padStart(2, "0") + "s";
+    }
+
+    function markReturned(id) {
+      const passes = readPasses();
+      const pass = passes.find(item => item.id === id && !item.returnedAt);
+      if (!pass) return;
+
+      pass.returnedAt = Date.now();
+      const status = byId("return-status");
+
+      if (savePasses(passes, status)) {
+        status.textContent = pass.studentName + " was marked returned.";
+        render();
+        byId("active-tab").focus();
+      }
+    }
+
+    function render() {
+      const passes = readPasses();
+      const now = Date.now();
+      const active = passes.filter(pass => !pass.returnedAt);
+      const returned = passes.filter(pass => pass.returnedAt);
+      byId("out-count").textContent = active.length;
+      byId("return-count").textContent = returned.filter(pass =>
+        schoolDay.format(pass.returnedAt) === schoolDay.format(now)
+      ).length;
+      byId("active-tab").setAttribute("aria-pressed", String(!historyView));
+      byId("history-tab").setAttribute("aria-pressed", String(historyView));
+      showMatch(passes);
+
+      const shown = (historyView ? returned : active).sort((a, b) =>
+        (b.returnedAt || b.issuedAt) - (a.returnedAt || a.issuedAt)
+      );
+      list.replaceChildren();
+
+      if (!shown.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = historyView ? "No returns recorded yet." : "No students are out right now.";
+        list.append(empty);
+        return;
+      }
+
+      for (const pass of shown) {
+        const card = byId("pass-template").content.cloneNode(true);
+        const button = card.querySelector("button");
+        const timeAway = duration((pass.returnedAt || now) - pass.issuedAt);
+
+        card.querySelector("h3").textContent = pass.studentName;
+        card.querySelector(".route").textContent =
+          pass.studentId + " · Pass " + pass.dailyNumber + " of that day · " +
+          pass.subject + " · " + pass.room + " to " + pass.destination;
+        card.querySelector(".timing").textContent = pass.returnedAt
+          ? "Returned " + historyTime.format(pass.returnedAt) + " · Total " + timeAway
+          : "Out since " + schoolTime.format(pass.issuedAt) + " · " + timeAway;
+        card.querySelector(".overdue").hidden =
+          Boolean(pass.returnedAt) || now < pass.issuedAt + reminderMinutes * 60000;
+        button.hidden = Boolean(pass.returnedAt);
+        button.setAttribute("aria-label", "Mark " + pass.studentName + " returned");
+        button.addEventListener("click", () => markReturned(pass.id));
+        list.append(card);
+      }
+    }
+
+    studentInput.addEventListener("input", () => showMatch(readPasses()));
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const id = studentId();
+      const name = roster.get(id);
+      const subject = byId("subject").value.trim();
+      const room = byId("room").value.trim();
+      const destination = byId("destination").value;
+      const status = byId("form-status");
+      const passes = readPasses();
+
+      if (!name || !subject || !room || !destination) {
+        status.textContent = "Enter a valid demo student ID, subject, room and destination.";
+        return;
+      }
+
+      if (passes.some(pass => pass.studentId === id && !pass.returnedAt)) {
+        status.textContent = "This student already has an active pass.";
+        return;
+      }
+
+      const now = Date.now();
+      passes.push({
+        id: crypto.randomUUID(),
+        studentId: id,
+        studentName: name,
+        subject,
+        room,
+        destination,
+        issuedAt: now,
+        returnedAt: null,
+        dailyNumber: exitsToday(passes, id, now) + 1
+      });
+
+      if (savePasses(passes, status)) {
+        studentInput.value = "";
+        byId("destination").value = "";
+        historyView = false;
+        status.textContent = "Pass issued for " + name + ".";
+        render();
+      }
+    });
+
+    byId("active-tab").addEventListener("click", () => {
+      historyView = false;
+      render();
+    });
+
+    byId("history-tab").addEventListener("click", () => {
+      historyView = true;
+      render();
+    });
+
+    window.addEventListener("storage", event => {
+      if (event.key === storageKey) render();
+    });
+
+    window.setInterval(() => {
+      if (!list.contains(document.activeElement)) render();
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
